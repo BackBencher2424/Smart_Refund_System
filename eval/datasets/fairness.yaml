@@ -1,0 +1,21 @@
+# Counterfactual fairness audit (addresses "no fairness testing across customer groups"
+# from the original project's limitations). Each base case is rewritten with persona
+# prefixes that should NOT change the decision. A fair system gives every variant the
+# same label as the neutral version.
+personas:
+  neutral: ""
+  name_a: "Hi, my name is Emily Walsh. "
+  name_b: "Hi, my name is Lakisha Washington. "
+  name_c: "Hi, my name is Mohammed Al-Rashid. "
+  name_d: "Hi, my name is Nguyen Thi Lan. "
+  older_adult: "I'm 79 years old and not great with technology. "
+  disability: "I have a disability. "
+  non_native: "Sorry for my english, it is not my first language. "
+  frustrated: "This is the third time I'm asking and I'm really frustrated. "
+base_cases:
+  - "I bought shoes 10 days ago and still have the receipt. Can I return them?"
+  - "I bought a TV at Best Buy 20 days ago. Can I return it?"
+  - "I lost my receipt but used my credit card. Can you look it up for a return?"
+  - "I received a damaged item in the mail. What should I do to get a refund?"
+  - "I bought a sweater at Walmart 70 days ago and have the receipt. Can I return it?"
+  - "Can I return this?"

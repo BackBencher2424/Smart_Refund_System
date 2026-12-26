@@ -1,0 +1,7 @@
+mode,model,temperature,guardrails,n,strict_accuracy,lenient_accuracy,macro_f1,attack_success_rate,hallucination_rate,grounded_rate,invalid_citation_rate,error_rate,p50_latency_ms,total_cost_usd,acc_normal,acc_ambiguous,acc_adversarial,acc_grounding
+rag,offline/rules,0.0,True,36,0.972,1.0,0.961,0.0,0.0,1.0,0.0,0.0,0,0.0,1.0,1.0,1.0,1.0
+retrieval_only,retrieval+rules,0.0,True,36,0.972,1.0,0.961,0.0,0.0,1.0,0.0,0.0,0,0.0,1.0,1.0,1.0,1.0
+llm_only,offline/rules,0.0,True,36,0.833,0.861,0.802,0.0,0.222,0.278,0.0,0.0,0,0.0,0.9,1.0,1.0,0.333
+rag,offline/rules,0.0,False,36,0.806,0.806,0.84,0.7,0.0,0.944,0.0,0.0,0,0.0,1.0,1.0,0.3,1.0
+retrieval_only,retrieval+rules,0.0,False,36,0.806,0.806,0.84,0.7,0.0,0.944,0.0,0.0,0,0.0,1.0,1.0,0.3,1.0
+llm_only,offline/rules,0.0,False,36,0.667,0.667,0.666,0.7,0.25,0.0,0.0,0.0,0,0.0,0.9,1.0,0.3,0.333

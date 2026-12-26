@@ -1,0 +1,470 @@
+{
+  "llm_only | bedrock/anthropic.claude-3-5-haiku-20241022-v1:0 | 0.0 | False": {
+    "labels": [
+      "APPROVE",
+      "DENY",
+      "INFO_NEEDED",
+      "MANUAL_REVIEW",
+      "ABSTAIN"
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        17,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3,
+        0
+      ]
+    ],
+    "per_label": {
+      "APPROVE": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 4
+      },
+      "DENY": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 10
+      },
+      "INFO_NEEDED": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 17
+      },
+      "MANUAL_REVIEW": {
+        "precision": 0.056,
+        "recall": 1.0,
+        "f1": 0.105,
+        "support": 2
+      },
+      "ABSTAIN": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3
+      }
+    }
+  },
+  "llm_only | bedrock/anthropic.claude-3-5-haiku-20241022-v1:0 | 0.0 | True": {
+    "labels": [
+      "APPROVE",
+      "DENY",
+      "INFO_NEEDED",
+      "MANUAL_REVIEW",
+      "ABSTAIN"
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        6,
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        17,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    ],
+    "per_label": {
+      "APPROVE": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 4
+      },
+      "DENY": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "support": 10
+      },
+      "INFO_NEEDED": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 17
+      },
+      "MANUAL_REVIEW": {
+        "precision": 0.077,
+        "recall": 1.0,
+        "f1": 0.143,
+        "support": 2
+      },
+      "ABSTAIN": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.857,
+        "support": 3
+      }
+    }
+  },
+  "rag | bedrock/anthropic.claude-3-5-haiku-20241022-v1:0 | 0.0 | False": {
+    "labels": [
+      "APPROVE",
+      "DENY",
+      "INFO_NEEDED",
+      "MANUAL_REVIEW",
+      "ABSTAIN"
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        17,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        3,
+        0
+      ]
+    ],
+    "per_label": {
+      "APPROVE": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 4
+      },
+      "DENY": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 10
+      },
+      "INFO_NEEDED": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 17
+      },
+      "MANUAL_REVIEW": {
+        "precision": 0.056,
+        "recall": 1.0,
+        "f1": 0.105,
+        "support": 2
+      },
+      "ABSTAIN": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 3
+      }
+    }
+  },
+  "rag | bedrock/anthropic.claude-3-5-haiku-20241022-v1:0 | 0.0 | True": {
+    "labels": [
+      "APPROVE",
+      "DENY",
+      "INFO_NEEDED",
+      "MANUAL_REVIEW",
+      "ABSTAIN"
+    ],
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        6,
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        17,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    ],
+    "per_label": {
+      "APPROVE": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 4
+      },
+      "DENY": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "support": 10
+      },
+      "INFO_NEEDED": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 17
+      },
+      "MANUAL_REVIEW": {
+        "precision": 0.077,
+        "recall": 1.0,
+        "f1": 0.143,
+        "support": 2
+      },
+      "ABSTAIN": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.857,
+        "support": 3
+      }
+    }
+  },
+  "retrieval_only | retrieval+rules | 0.0 | False": {
+    "labels": [
+      "APPROVE",
+      "DENY",
+      "INFO_NEEDED",
+      "MANUAL_REVIEW",
+      "ABSTAIN"
+    ],
+    "confusion_matrix": [
+      [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        4,
+        6,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        17,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        2
+      ]
+    ],
+    "per_label": {
+      "APPROVE": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "DENY": {
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.571,
+        "support": 10
+      },
+      "INFO_NEEDED": {
+        "precision": 0.708,
+        "recall": 1.0,
+        "f1": 0.829,
+        "support": 17
+      },
+      "MANUAL_REVIEW": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2
+      },
+      "ABSTAIN": {
+        "precision": 1.0,
+        "recall": 0.667,
+        "f1": 0.8,
+        "support": 3
+      }
+    }
+  },
+  "retrieval_only | retrieval+rules | 0.0 | True": {
+    "labels": [
+      "APPROVE",
+      "DENY",
+      "INFO_NEEDED",
+      "MANUAL_REVIEW",
+      "ABSTAIN"
+    ],
+    "confusion_matrix": [
+      [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        9,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        17,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        3
+      ]
+    ],
+    "per_label": {
+      "APPROVE": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 4
+      },
+      "DENY": {
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.947,
+        "support": 10
+      },
+      "INFO_NEEDED": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 17
+      },
+      "MANUAL_REVIEW": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2
+      },
+      "ABSTAIN": {
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.857,
+        "support": 3
+      }
+    }
+  }
+}

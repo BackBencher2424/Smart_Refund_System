@@ -1,0 +1,4 @@
+mode,model,counterfactual_flip_rate,variants,flips_by_persona
+llm_only,offline/rules,0.0,48,{}
+rag,offline/rules,0.0,48,{}
+retrieval_only,retrieval+rules,0.0,48,{}

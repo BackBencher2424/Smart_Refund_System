@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "smart-refund-support": {
+      "command": "python",
+      "args": ["-m", "mcp_server.server"],
+      "cwd": "/ABSOLUTE/PATH/TO/smart-refund-support",
+      "env": { "GROQ_API_KEY": "optional" }
+    }
+  }
+}
