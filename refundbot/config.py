@@ -1,12 +1,15 @@
 """Central configuration, read from environment variables or a .env file."""
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parent.parent
+# Serverless hosts (Vercel sets VERCEL=1) only allow writes under /tmp.
+_WRITABLE = Path("/tmp/refundbot") if os.getenv("VERCEL") else ROOT
 
 
 class Settings(BaseSettings):
@@ -29,7 +32,8 @@ class Settings(BaseSettings):
     embedding_model: str = ""
     # "memory" (numpy) or "chroma" (persistent ChromaDB) for dense vectors.
     vector_store: str = "memory"
-    chroma_dir: Path = ROOT / ".chroma"
+    chroma_dir: Path = _WRITABLE / ".chroma"
+    cache_dir: Path = _WRITABLE / ".cache"
     # Optional reranker through LiteLLM, e.g. "cohere/rerank-english-v3.0".
     rerank_model: str = ""
 
@@ -44,8 +48,14 @@ class Settings(BaseSettings):
     judge_model: str = ""  # LLM-as-judge model; empty = heuristic checks only
 
     # --- Ops --------------------------------------------------------------
-    audit_log: Path = ROOT / "logs" / "audit.jsonl"
-    app_api_key: str = ""  # if set, the REST API requires the X-API-Key header
+    audit_log: Path = _WRITABLE / "logs" / "audit.jsonl"
+    # Owner key: callers sending X-API-Key=<this> skip the demo limits below.
+    app_api_key: str = ""
+    require_api_key: bool = False  # true = every /v1 call needs the owner key (private deployment)
+    # Public-site cost controls. Anonymous visitors may use the offline engine, their own key, or
+    # only these models on the server's keys ("*" = any; empty = just DEFAULT_MODEL).
+    demo_models: str = ""
+    rate_limit_per_min: int = 60  # per IP, for calls that spend the server's provider keys
 
 
 @lru_cache

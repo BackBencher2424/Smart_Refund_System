@@ -11,7 +11,6 @@ from typing import Optional
 
 import numpy as np
 from rank_bm25 import BM25Okapi
-from sklearn.feature_extraction.text import TfidfVectorizer
 
 from .config import Settings, get_settings
 from .corpus import load_corpus
@@ -22,8 +21,45 @@ _TOKEN = re.compile(r"[a-z0-9]+")
 RRF_K = 60  # reciprocal-rank-fusion constant
 
 
+_STOP = set("a an and are as at be by can for from has have i if in is it its me my of on or that the this "
+            "to was were will with you your do does did not".split())
+
+
 def tokenize(text: str) -> list[str]:
     return _TOKEN.findall(text.lower())
+
+
+class Tfidf:
+    """Minimal TF-IDF (unigrams + bigrams, sublinear tf, smoothed idf, L2-normalised).
+    Pure NumPy, so the API bundle doesn't need scikit-learn/SciPy (~145 MB)."""
+
+    def __init__(self, texts: list[str]):
+        docs = [self._terms(t) for t in texts]
+        self.vocab = {t: i for i, t in enumerate(sorted({t for d in docs for t in d}))}
+        df = np.zeros(len(self.vocab))
+        for d in docs:
+            for t in set(d):
+                df[self.vocab[t]] += 1
+        self.idf = np.log((1 + len(docs)) / (1 + df)) + 1
+        self.matrix = np.vstack([self._vec(d) for d in docs])
+
+    @staticmethod
+    def _terms(text: str) -> list[str]:
+        toks = [t for t in tokenize(text) if t not in _STOP]
+        return toks + [f"{a} {b}" for a, b in zip(toks, toks[1:])]
+
+    def _vec(self, terms: list[str]) -> np.ndarray:
+        v = np.zeros(len(self.vocab))
+        for t in terms:
+            i = self.vocab.get(t)
+            if i is not None:
+                v[i] += 1
+        v = np.where(v > 0, 1 + np.log(np.maximum(v, 1)), 0) * self.idf
+        n = np.linalg.norm(v)
+        return v / n if n else v
+
+    def scores(self, query: str) -> np.ndarray:
+        return self.matrix @ self._vec(self._terms(query))
 
 
 class HybridRetriever:
@@ -32,8 +68,7 @@ class HybridRetriever:
         self.chunks = chunks
         texts = [c.text for c in chunks]
         self.bm25 = BM25Okapi([tokenize(t) for t in texts])
-        self.tfidf = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, stop_words="english")
-        self.tfidf_matrix = self.tfidf.fit_transform(texts)
+        self.tfidf = Tfidf(texts)
         self.dense: Optional[np.ndarray] = None
         self._chroma = None
         if self.s.embedding_model:
@@ -68,12 +103,12 @@ class HybridRetriever:
             self._chroma = col
             self.dense = np.zeros((1, 1))  # marker: dense available
             return
-        cache = Path(".cache") / f"emb_{key}.npy"
+        cache = Path(self.s.cache_dir) / f"emb_{key}.npy"
         if cache.exists():
             self.dense = np.load(cache)
         else:
             self.dense = self._embed(texts)
-            cache.parent.mkdir(exist_ok=True)
+            cache.parent.mkdir(parents=True, exist_ok=True)
             np.save(cache, self.dense)
 
     def _dense_rank(self, query: str, n: int) -> list[int]:
@@ -96,7 +131,7 @@ class HybridRetriever:
         allowed_set = set(allowed)
 
         bm = self.bm25.get_scores(tokenize(query))
-        tf = (self.tfidf_matrix @ self.tfidf.transform([query]).T).toarray().ravel()
+        tf = self.tfidf.scores(query)
         rankings = [list(np.argsort(-bm)), list(np.argsort(-tf))]
         if self.dense is not None:
             try:

@@ -4,7 +4,7 @@ emoji: 🧾
 colorFrom: blue
 colorTo: green
 sdk: docker
-app_port: 8501
+app_port: 8000
 pinned: false
 license: mit
 short_description: Grounded, guarded refund triage — RAG vs LLM-only
@@ -14,7 +14,7 @@ short_description: Grounded, guarded refund triage — RAG vs LLM-only
 
 1. Create a new Space and choose **Docker** as the SDK.
 2. Push this repository to the Space, then replace the Space's `README.md` with this file
-   (the YAML header above tells Spaces to run the Dockerfile on port 8501).
+   (the YAML header above tells Spaces to run the Dockerfile on port 8000, which serves the web console).
 3. Optional: add `GROQ_API_KEY` or `GEMINI_API_KEY` under **Settings → Variables and secrets**.
 
 ```bash

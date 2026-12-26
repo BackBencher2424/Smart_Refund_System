@@ -1,13 +1,15 @@
-.PHONY: install ui api mcp test eval eval-llm docker
+.PHONY: install web ui api mcp test eval eval-llm docker
 
 install:
-	pip install -r requirements.txt
+	pip install -r ui/requirements.txt
 
 ui:
-	streamlit run app.py
+	streamlit run ui/app.py
 
-api:
+web:                  ## web console + API at http://localhost:8000 (what Vercel serves)
 	uvicorn api.main:app --reload --port 8000
+
+api: web
 
 mcp:
 	python -m mcp_server.server

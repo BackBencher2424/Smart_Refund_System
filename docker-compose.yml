@@ -1,17 +1,19 @@
-# docker compose up            -> UI on :8501, API on :8000
-# docker compose --profile local-llm up   -> also starts Ollama on :11434
+# docker compose up                       -> web console + API on :8000
+# docker compose --profile streamlit up   -> also the Streamlit UI on :8501
+# docker compose --profile local-llm up   -> also Ollama on :11434
 services:
-  ui:
+  web:
     build: .
+    env_file: [{ path: .env, required: false }]
+    environment: { SERVICE: web, PORT: "8000", OLLAMA_API_BASE: "http://ollama:11434" }
+    ports: ["8000:8000"]
+
+  streamlit:
+    build: .
+    profiles: ["streamlit"]
     env_file: [{ path: .env, required: false }]
     environment: { SERVICE: ui, PORT: "8501", OLLAMA_API_BASE: "http://ollama:11434" }
     ports: ["8501:8501"]
-
-  api:
-    build: .
-    env_file: [{ path: .env, required: false }]
-    environment: { SERVICE: api, PORT: "8000", OLLAMA_API_BASE: "http://ollama:11434" }
-    ports: ["8000:8000"]
 
   ollama:
     image: ollama/ollama:latest

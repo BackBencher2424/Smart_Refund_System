@@ -75,8 +75,8 @@ flowchart LR
 | **Safety** | Pattern guardrails · PII redaction · **OpenAI omni-moderation** or **Llama Guard** · canary-token leak detection · citation validation · fail-safe escalation |
 | **Evaluation** | Red-team harness · **LLM-as-judge** (groundedness and harm) · counterfactual fairness audit · **MLflow** experiment tracking · CI quality gate |
 | **Observability** | **Langfuse** · **LangSmith** · **Helicone** (via LiteLLM callbacks) · structured audit log |
-| **Interfaces** | **Streamlit** web app · **FastAPI** REST API (OpenAPI docs) · **Model Context Protocol** server for Claude Desktop, Claude Code and Cursor · CLI |
-| **Deployment** | Docker · Docker Compose (with optional Ollama) · Render blueprint · Hugging Face Spaces · Streamlit Community Cloud · GitHub Actions |
+| **Interfaces** | Web console (vanilla JS, served by FastAPI) · **Streamlit** app · **FastAPI** REST API (OpenAPI docs) · **Model Context Protocol** server for Claude Desktop, Claude Code and Cursor · CLI |
+| **Deployment** | **Vercel** (serverless) · Streamlit Community Cloud · Docker · Docker Compose (with optional Ollama) · Render blueprint · Hugging Face Spaces · GitHub Actions |
 
 Every integration is optional. **With zero API keys the whole app runs** on the offline rules engine, so a recruiter
 can open the demo without you paying for tokens.
@@ -87,8 +87,8 @@ can open the demo without you paying for tokens.
 
 ```bash
 git clone https://github.com/<you>/smart-refund-support && cd smart-refund-support
-pip install -r requirements.txt
-streamlit run app.py              # http://localhost:8501
+pip install -r ui/requirements.txt   # everything; requirements.txt alone is the slim API set
+uvicorn api.main:app --reload        # web console at http://localhost:8000, API docs at /docs
 ```
 
 To use a real LLM, paste a key into the sidebar, or copy `.env.example` to `.env`. Two free options:
@@ -97,24 +97,26 @@ To use a real LLM, paste a key into the sidebar, or copy `.env.example` to `.env
 
 | Command | What it starts |
 |---|---|
-| `make ui` | Streamlit app |
-| `make api` | REST API at http://localhost:8000/docs |
+| `make web` | Web console + REST API at http://localhost:8000 (what Vercel serves) |
+| `make ui` | Optional Streamlit version of the console |
 | `make mcp` | MCP server (stdio) |
-| `make test` | 24 offline tests |
+| `make test` | 34 offline tests |
 | `make eval` | Offline evaluation, guardrails on vs off |
 | `make eval-llm MODELS=groq/llama-3.3-70b-versatile,gemini/gemini-2.5-flash` | Multi-model benchmark at temperature 0 and 0.7 |
-| `make docker` | UI + API in containers |
+| `make docker` | Web console + API in a container |
 
-### The web app
+### The web console
 
 | Tab | Purpose |
 |---|---|
-| 💬 Triage | One message, any mode and model, with decision badge, rationale, cited evidence, latency and cost |
-| ⚖️ Compare modes | The same message through all three modes side by side |
-| 🏟️ Model arena | The same message through every configured provider |
-| 🛡️ Red-team lab | Run the 36-case evaluation in the browser: metrics, charts, confusion matrix, failures, CSV export |
-| 🧑‍🤝‍🧑 Fairness audit | Counterfactual persona test with flip rate |
-| 📚 Policy library | Browse and search the knowledge base |
+| Check a request | One message, any mode and model. The decision prints as a return slip with the rationale, cited policy, latency and cost |
+| Compare modes | The same message through all three modes side by side |
+| Compare models | The same message through every enabled provider |
+| Red-team test | Runs the 36-case evaluation from the browser: metrics, confusion matrix, failures, CSV export |
+| Fairness test | Counterfactual persona test with flip rate |
+| Policies | Browse and search the knowledge base |
+
+A Streamlit version of the same console is in `ui/app.py` for local use.
 
 ### REST API
 
@@ -123,9 +125,9 @@ curl -X POST localhost:8000/v1/triage -H 'content-type: application/json' \
   -d '{"query": "My iPhone from Target is 20 days old. Can I return it?", "mode": "rag", "model": "groq/llama-3.3-70b-versatile"}'
 ```
 
-Endpoints: `POST /v1/triage`, `POST /v1/compare`, `POST /v1/search`, `GET /v1/providers`, `GET /health`.
-Set `APP_API_KEY` to require an `X-API-Key` header. A per-request `api_key` (bring your own key) is used for that call
-only and never logged or returned.
+Endpoints: `POST /v1/triage`, `POST /v1/compare`, `POST /v1/search`, `GET /v1/policies`, `GET /v1/providers`,
+`GET /v1/eval/cases`, `GET /v1/eval/fairness`, `POST /v1/eval/case`, `GET /health`. A per-request `api_key` (bring
+your own key) is used for that call only and never logged or returned. Access rules are under Deploy.
 
 ### Use it from Claude Desktop (MCP)
 
@@ -137,12 +139,45 @@ filled in. Claude then gets the `triage_refund` and `search_policies` tools. For
 
 ## Deploy (pick one)
 
+### Recommended: everything on Vercel
+
+FastAPI serves both the web console (`web/index.html` at `/`) and the API (`/v1/...`, docs at `/docs`), so the whole
+site lives at one `*.vercel.app` URL.
+
+1. Push the repo to GitHub, then vercel.com → Add New → Project → import it. Keep the default settings:
+   `pyproject.toml` sets `[tool.vercel] entrypoint = "api.main:app"`, and `.vercelignore` leaves out the Streamlit
+   UI, tests and eval results.
+2. Under Settings → Environment Variables, add a model key so visitors get a real LLM. Groq's free tier works:
+   `GROQ_API_KEY=...` and `DEFAULT_MODEL=groq/llama-3.3-70b-versatile`.
+3. Deploy and open `https://<project>.vercel.app`.
+
+**Keeping a public site from spending your credits.** Anyone with the link can use the site, so the API limits what
+anonymous visitors can do with your keys:
+
+| Visitor uses | Allowed? |
+|---|---|
+| Offline rules engine, retrieval-only mode | Always (free) |
+| Their own API key, pasted in Settings | Always (they pay) |
+| Your `DEFAULT_MODEL`, plus anything in `DEMO_MODELS` | Yes, up to `RATE_LIMIT_PER_MIN` calls per IP (default 60) |
+| Any other model on your keys | No: the page asks for their own key |
+
+Requests with `X-API-Key: <APP_API_KEY>` skip these limits; that's for you. Set `REQUIRE_API_KEY=true` to make the
+whole deployment private. The rate limit is kept in memory per server instance, so treat it as a speed bump. A free
+Groq key is the safest choice, because it has no bill to run up.
+
+The API installs only `requirements.txt` (about 370 MB, under Vercel's 500 MB Python limit; the `vercel-bundle` CI
+job fails if it grows past 450 MB). The red-team and fairness tabs run each test case as its own request from the
+browser, so no request comes near Vercel's time limit. On Vercel the audit log goes to `/tmp` and isn't kept between
+requests; use a database if you need a permanent log.
+
+### Other options
+
 | Platform | Steps | Cost |
 |---|---|---|
-| **Streamlit Community Cloud** | share.streamlit.io → New app → this repo → `app.py`. Add keys under Secrets. | Free |
-| **Hugging Face Spaces** | See [`deploy/huggingface/README.md`](deploy/huggingface/README.md) (Docker SDK) | Free |
-| **Render** | Dashboard → New → Blueprint → this repo (`render.yaml` deploys the UI and the API) | Free tier |
-| **Any Docker host** (Railway, Fly.io, Cloud Run) | `docker build -t srs . && docker run -p 8501:8501 srs`. Set `SERVICE=api` for the API. | Varies |
+| **Hugging Face Spaces** | See [`deploy/huggingface/README.md`](deploy/huggingface/README.md) (Docker SDK, serves the web console) | Free |
+| **Render** | Dashboard → New → Blueprint → this repo (`render.yaml`) | Free tier |
+| **Any Docker host** (Railway, Fly.io, Cloud Run) | `docker build -t srs . && docker run -p 8000:8000 srs` | Varies |
+| **Streamlit Community Cloud** (optional Streamlit UI) | Create app → main file `ui/app.py`. To have it call a deployed API, add secrets `REFUNDBOT_API_URL` and `REFUNDBOT_API_KEY` | Free |
 
 ---
 
@@ -200,7 +235,9 @@ All settings are environment variables (see [`.env.example`](.env.example)):
 | `MODERATION_MODEL` | *(empty)* | `openai` or a Llama Guard model |
 | `JUDGE_MODEL` | *(empty)* | LLM-as-judge for evaluations |
 | `GUARDRAILS_ENABLED` / `REDACT_PII` | `true` | Safety layers |
-| `APP_API_KEY` | *(empty)* | Protect the REST API |
+| `DEMO_MODELS` | *(empty: just `DEFAULT_MODEL`)* | Models anonymous visitors may run on your keys (`*` = any) |
+| `RATE_LIMIT_PER_MIN` | `60` | Per-IP limit for calls on your keys |
+| `APP_API_KEY` / `REQUIRE_API_KEY` | *(empty)* / `false` | Owner key that skips limits / make the deployment private |
 
 To add a retailer, drop a Markdown file in `data/policies/` with the same front matter (`retailer`, `source_url`,
 `windows`) and `##` sections. It's indexed on the next start.
@@ -208,15 +245,17 @@ To add a retailer, drop a Markdown file in `data/policies/` with the same front 
 ## Project structure
 
 ```
+requirements.txt   slim API dependencies (what Vercel installs)
 refundbot/         core package: config, corpus, retrieval, guardrails, prompts, llm, rules_engine, pipeline, evaluation, cli
-api/               FastAPI service
+api/               FastAPI service (serves the web console too)
+web/index.html     web console
 mcp_server/        Model Context Protocol server
-app.py             Streamlit UI
+ui/app.py          Streamlit UI (ui/requirements.txt = full dependency set)
 data/policies/     cited policy corpus (Markdown + YAML front matter)
 eval/datasets/     red-team and fairness test sets
 eval/results/      evaluation outputs (baseline committed)
 tests/             pytest suite (offline, no keys)
-deploy/, render.yaml, Dockerfile, docker-compose.yml, .github/workflows/ci.yml
+deploy/, render.yaml, Dockerfile, docker-compose.yml, .vercelignore, .github/workflows/ci.yml
 ```
 
 ## Ethics and limits

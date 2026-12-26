@@ -1,20 +1,11 @@
 # One-click deploy: Render dashboard -> New -> Blueprint -> pick this repo.
 services:
   - type: web
-    name: smart-refund-support-ui
-    runtime: docker
-    plan: free
-    envVars:
-      - { key: SERVICE, value: ui }
-      - { key: GROQ_API_KEY, sync: false }
-      - { key: GEMINI_API_KEY, sync: false }
-      - { key: OPENAI_API_KEY, sync: false }
-  - type: web
-    name: smart-refund-support-api
+    name: smart-refund-support
     runtime: docker
     plan: free
     healthCheckPath: /health
     envVars:
-      - { key: SERVICE, value: api }
-      - { key: APP_API_KEY, generateValue: true }
+      - { key: SERVICE, value: web }
       - { key: GROQ_API_KEY, sync: false }
+      - { key: APP_API_KEY, generateValue: true }

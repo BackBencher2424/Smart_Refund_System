@@ -10,19 +10,25 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Vishesh Goyal" }]
+# Core = the API (what Vercel installs). The UI and evaluation tools are extras.
 dependencies = [
   "litellm>=1.113", "pydantic>=2.13", "pydantic-settings>=2.16", "PyYAML>=6.0", "numpy>=2.0",
-  "scikit-learn>=1.5", "rank-bm25>=0.2.2", "pandas>=2.2", "tabulate>=0.9",
-  "fastapi>=0.115", "uvicorn[standard]>=0.30", "streamlit>=1.45", "plotly>=5.24", "mcp>=1.9",
+  "rank-bm25>=0.2.2", "fastapi>=0.115", "uvicorn[standard]>=0.30",
 ]
 
 [project.optional-dependencies]
+ui = ["streamlit>=1.45", "plotly>=5.24", "pandas>=2.2", "scikit-learn>=1.5", "tabulate>=0.9",
+      "mcp>=1.9", "requests>=2.31"]
 dev = ["pytest>=8.0", "httpx>=0.27", "ruff>=0.6"]
 chroma = ["chromadb>=0.5"]
 tracing = ["langfuse>=2.0", "langsmith>=0.1", "mlflow>=2.15"]
 
 [project.scripts]
 refundbot = "refundbot.cli:main"
+
+# Vercel: serve the FastAPI app (not the Streamlit UI).
+[tool.vercel]
+entrypoint = "api.main:app"
 
 [tool.setuptools.packages.find]
 include = ["refundbot*", "api*", "mcp_server*"]
