@@ -7,7 +7,7 @@ name = "smart-refund-support"
 version = "1.0.0"
 description = "Grounded, guarded, multi-provider refund and return triage (RAG vs LLM-only vs retrieval-only)."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Vishesh Goyal" }]
 # Core = the API (what Vercel installs). The UI and evaluation tools are extras.
