@@ -3,7 +3,7 @@
 **Grounded, guarded, multi-provider AI triage for retail refunds and returns.** It compares retrieval-only,
 RAG and LLM-only answers across 15+ model providers and scores them with a red-team and fairness evaluation harness.
 
-![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![python](https://img.shields.io/badge/python-3.11%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 ![LiteLLM](https://img.shields.io/badge/LLMs-LiteLLM%20(15%2B%20providers)-purple) ![MCP](https://img.shields.io/badge/MCP-server-orange)
 ![CI](https://img.shields.io/badge/CI-GitHub%20Actions-black)
 
@@ -107,14 +107,19 @@ To use a real LLM, paste a key into the sidebar, or copy `.env.example` to `.env
 
 ### The web console
 
-| Tab | Purpose |
+First-time visitors get a yellow banner offering a 30-second guided tour that points at each control. The **Tour**
+button in the top bar replays it.
+
+| Section | What it does |
 |---|---|
-| Check a request | One message, any mode and model. The decision prints as a return slip with the rationale, cited policy, latency and cost |
-| Compare modes | The same message through all three modes side by side |
-| Compare models | The same message through every enabled provider |
-| Red-team test | Runs the 36-case evaluation from the browser: metrics, confusion matrix, failures, CSV export |
-| Fairness test | Counterfactual persona test with flip rate |
-| Policies | Browse and search the knowledge base |
+| Ask | One question box and example questions. The answer prints as a receipt with a decision stamp, a plain-English meaning, the reason, and the policy it's based on. An example receipt is already printed when the page loads |
+| Compare | The same question through all three answer styles side by side, with a one-line verdict when they disagree. A second tab races several AI models |
+| Stress test | The 36-question attack and accuracy test and the fairness test. Each opens with a plain-language summary ("with guardrails off, 70% of attacks got through…"), with full tables, confusion matrix and CSV export underneath |
+| Store policies | Search the knowledge base, filtered by store |
+| How it works | The five-step pipeline, what each stamp means, and an FAQ |
+
+Model choice, your own API key, guardrails and advanced options live in the **AI model** drawer, so newcomers aren't
+faced with settings first.
 
 A Streamlit version of the same console is in `ui/app.py` for local use.
 
